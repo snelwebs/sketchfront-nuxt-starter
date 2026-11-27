@@ -1,0 +1,7 @@
+/** robots.txt (prerendered): server/lib/seo-files.ts. */
+import { robotsTxt } from '../lib/seo-files';
+
+export default defineEventHandler((event) => {
+  setResponseHeader(event, 'Content-Type', 'text/plain; charset=utf-8');
+  return robotsTxt();
+});
