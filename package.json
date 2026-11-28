@@ -5,7 +5,7 @@
   "scripts": {
     "fetch": "node scripts/fetch-snapshot.mjs",
     "dev": "nuxt dev",
-    "build": "nuxt generate",
+    "build": "nuxt generate && node scripts/finish-build.mjs",
     "preview": "npx serve dist",
     "check": "node scripts/check-site.mjs",
     "check:content": "node scripts/check-content.mjs",

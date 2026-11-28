@@ -17,7 +17,8 @@ npm run build   →  dist/       a static site: one HTML page per web address
 
 - **`npm run fetch`** reads the website's public content API and writes `snapshot/`, in the same format as the `api/`
   folder of the website download (Admin panel → Profile → Download your websites). Either works as `snapshot/`.
-- **`npm run build`** is `nuxt generate`: every address in `snapshot/routes.json` becomes a prerendered page at the
+- **`npm run build`** is `nuxt generate` (then `scripts/finish-build.mjs` makes `dist/` a real folder: Nuxt makes it a
+  link to `.output/public`, which some hosts do not follow): every address in `snapshot/routes.json` becomes a prerendered page at the
   website's own address (`/about/`, `/blog/my-post/`, `/nl/over-ons/`), with its data embedded. Nothing runs on a
   server: `server/` is used while building only.
 - **New content** needs a new build. With **automatic builds**, Sketchfront starts one on your host whenever the
