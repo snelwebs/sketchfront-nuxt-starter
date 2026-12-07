@@ -1,0 +1,10 @@
+{
+  "name": "@sketchfront/nuxt-yoga-studio",
+  "version": "1.0.0",
+  "description": "Yoga Studio, an editorial yoga and wellness template for the Sketchfront Nuxt starter.",
+  "type": "module",
+  "files": ["template.ts", "styles.css", "section-contracts.json", "sections", "collections", "README.md"],
+  "exports": { "./package.json": "./package.json" },
+  "peerDependencies": { "nuxt": "^4.6.0", "vue": "^3.5.0" },
+  "sketchfront": { "framework": "nuxt", "templateApi": 1, "businessType": "yoga", "label": "Yoga Studio" }
+}

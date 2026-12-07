@@ -3,9 +3,12 @@
  * The menu: the home page and the pages and collections shown in the menu, with their sub-pages or categories, and the
  * language links (to the same page in each language). On phones it opens with a button (a checkbox: no JavaScript).
  */
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Json, LanguageLink, SiteView } from '#shared/types';
 import { pageHref, text } from '#shared/content';
+import { template } from '../templates/active';
+import AppearanceSelect from './AppearanceSelect.vue';
+import { adaptiveNav } from '../templates/adaptive-nav';
 
 const props = defineProps<{ site: SiteView; current: string; languages: LanguageLink[] }>();
 const KIND: Record<string, string> = { page: 'page', 'sub-page': 'page', collection: 'collection', 'collection-category': 'category' };
@@ -22,10 +25,16 @@ const items = computed(() => (props.site.navigation ?? [])
       .filter((child: Json) => child.showInNavigation === 'yes' && addressOf(child))
       .map((child: Json) => ({ title: text(child.title), address: addressOf(child)! })),
   })));
+
+// A template's adaptiveNav: the menu row only when it fits (measured in the browser, after hydration).
+const header = ref<HTMLElement>();
+let stop = () => {};
+onMounted(() => { if (template.adaptiveNav && header.value) stop = adaptiveNav(header.value); });
+onBeforeUnmount(() => stop());
 </script>
 
 <template>
-  <header class="site-header">
+  <header ref="header" class="site-header">
     <div class="container nav-bar">
       <a class="brand" :href="pageHref(site.prefix || '/')">
         <img v-if="site.settings.siteLogo" :src="site.settings.siteLogo" :alt="siteName" height="40">
@@ -51,6 +60,7 @@ const items = computed(() => (props.site.navigation ?? [])
             </a>
           </li>
         </ul>
+        <AppearanceSelect v-if="template.appearanceControl" />
       </nav>
     </div>
   </header>

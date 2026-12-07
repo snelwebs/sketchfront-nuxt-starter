@@ -4,8 +4,8 @@
  * footer, and the trial badge. Used by pages/[...slug].vue and by error.vue (404.html).
  */
 import { computed, provide } from 'vue';
-import { useHead } from '#imports';
-import type { View } from '#shared/types';
+import { useHead, useState } from '#imports';
+import type { Json, View } from '#shared/types';
 import { pageHref } from '#shared/content';
 import { fontUrls, themeCss } from '#shared/theme';
 import Nav from './Nav.vue';
@@ -14,6 +14,7 @@ import PageRoute from './routes/PageRoute.vue';
 import CollectionRoute from './routes/CollectionRoute.vue';
 import EntryRoute from './routes/EntryRoute.vue';
 import { FORMS_KEY } from './sections/forms-key';
+import { palette, template } from '../templates/active';
 
 const props = defineProps<{ view: View }>();
 const view = computed(() => props.view);
@@ -22,9 +23,29 @@ const address = props.view.address;
 provide(FORMS_KEY, { forms: view.value.forms, target: view.value.formTarget });
 
 const meta = view.value.meta;
-const settings = view.value.site.settings;
+// The CMS palette with the local overrides of sketchfront.template.json "theme" (docs/TEMPLATE_PACKAGES.md).
+const settings: Json = { ...view.value.site.settings, colorScheme: { ...(view.value.site.settings.colorScheme ?? {}), ...palette } };
+const background = settings.colorScheme.baseBackground === 'dark' ? 'dark' : 'light';
+// A visitor's Light or Dark choice (AppearanceSelect.vue). The pre-paint script below applies it first; the head
+// manager then keeps <html data-background> in step with it, in the browser only (prerendered pages say "site").
+const appearance = useState<'site' | 'light' | 'dark'>('sketchfront-appearance', () => 'site');
+if (import.meta.client && template.appearanceControl) {
+  try {
+    const stored = localStorage.getItem('sketchfront-appearance');
+    if (stored === 'light' || stored === 'dark') appearance.value = stored;
+  } catch { /* Storage can be disabled. */ }
+}
 useHead({
-  htmlAttrs: { lang: view.value.site.lang, 'data-background': settings.colorScheme?.baseBackground === 'dark' ? 'dark' : 'light' },
+  htmlAttrs: {
+    lang: view.value.site.lang,
+    'data-background': computed(() => (appearance.value === 'site' ? background : appearance.value)),
+    'data-template': template.id,
+    ...(template.appearanceControl ? { 'data-site-background': background } : {}),
+  },
+  // A visitor's Light or Dark choice (AppearanceSelect.vue), applied before the page paints.
+  script: template.appearanceControl
+    ? [{ innerHTML: "try{var a=localStorage.getItem('sketchfront-appearance');if(a==='light'||a==='dark')document.documentElement.setAttribute('data-background',a)}catch(e){}", tagPriority: 'critical' as const }]
+    : [],
   title: view.value.hasContent ? meta.title : 'No content yet',
   meta: [
     ...(meta.description ? [{ name: 'description', content: meta.description }] : []),

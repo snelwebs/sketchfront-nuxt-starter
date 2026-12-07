@@ -7,3 +7,6 @@
 .env
 .env.local
 .DS_Store
+
+# npm run check:template
+.template-builds/
