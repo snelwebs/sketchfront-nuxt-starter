@@ -7,13 +7,29 @@ import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { allAddresses } from './server/lib/view';
 import { pageHref } from './shared/content';
+import { selectedTemplate, templateConfigPath, templateTheme } from './scripts/template-selection.mjs';
+
+// The template package (docs/TEMPLATE_PACKAGES.md): sketchfront.template.json or SKETCHFRONT_TEMPLATE; null = default.
+const template = selectedTemplate();
+const templates = join(import.meta.dirname, 'app/templates');
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   ssr: true,
   // Components are imported where they are used (see app/components/sections/registry.ts), not auto-imported.
   components: false,
-  css: ['~/assets/css/global.css'],
+  // The starter's styles, then the selected package's (loaded only when it is selected).
+  css: ['~/assets/css/global.css', template ? join(template.folder, 'styles.css') : join(templates, 'default.css')],
+  alias: {
+    '@sketchfront/template': template ? join(template.folder, 'template.ts') : join(templates, 'default.ts'),
+    // What a package imports from the starter (app/templates/api.ts).
+    '@sketchfront/nuxt': join(templates, 'api.ts'),
+  },
+  // Saving, creating or deleting the selection file restarts `nuxt dev` with the new selection.
+  watch: [templateConfigPath],
+  // An installed package ships its source: compile it like the project's own.
+  build: { transpile: template?.installed ? [template.manifest.name] : [] },
+  vite: { define: { __SKETCHFRONT_THEME__: JSON.stringify(templateTheme()) } },
   devtools: { enabled: false },
   telemetry: false,
   app: {
