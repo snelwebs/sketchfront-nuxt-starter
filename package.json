@@ -1,5 +1,6 @@
 {
   "name": "sketchfront-nuxt-starter",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
