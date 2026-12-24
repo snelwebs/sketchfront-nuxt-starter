@@ -44,10 +44,10 @@ onBeforeUnmount(() => stop());
       <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span /><span /><span /></label>
       <nav class="nav" aria-label="Main">
         <ul>
-          <li v-for="item in items" :key="item.address" :class="item.children.length ? 'has-children' : undefined">
+          <li v-for="(item, i) in items" :key="i" :class="item.children.length ? 'has-children' : undefined">
             <a :href="pageHref(item.address)" :aria-current="item.address === current ? 'page' : undefined">{{ item.title }}</a>
             <ul v-if="item.children.length">
-              <li v-for="child in item.children" :key="child.address">
+              <li v-for="(child, j) in item.children" :key="j">
                 <a :href="pageHref(child.address)" :aria-current="child.address === current ? 'page' : undefined">{{ child.title }}</a>
               </li>
             </ul>
